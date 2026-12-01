@@ -16,7 +16,7 @@ We combine multiple disks into a single array that appears as a virtual disk
 - Capacity: bigger?
 - Reliability: tolerate failure?
 
-## RAID 0
+## RAID 0 - Striping
 
 We organize data blocks into rows called __stripes__ and spread these across multiple disks
 
@@ -65,3 +65,25 @@ Put blocks across disks, put parity block diagonally on disks
 - (~) Performance: parallel reads, multiple writes
 - (~) Capacity: `N-1/N` capacity percentage, we lose the ability to use one disk
 - (~) Reliability: tolerate one disk loss
+
+## RAID 10 - Striped Mirrors
+
+Create two sub-RAID arrays, then RAID those two sub-arrays \
+Each sub-array is RAID 1, then those two sub-arrays are RAID 0'ed together
+
+```
+   |--RAID-0--|
+ |R1-|      |-R1|
+[ ] [ ]    [ ] [ ]
+```
+
+- (+) Performance: I/O in parallel
+- (-) Capacity: 50% of total drive space
+- (+) Reliability: Can tolerating losing half of disks
+
+## RAID warnings
+
+RAID is a great way to build faster, bigger, and more reliable storage systems BUT
+- recovery time is arduous
+- doesn't handle disk corruption (or even detect it)
+- not a backup system
