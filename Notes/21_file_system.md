@@ -70,7 +70,7 @@ This is the inode way: indirect pointers point to indirect blocks of direct poin
 - Overhead of pointers
 - Can have multiple levels of pointers
 
-## Notes for Project 04
+## Notes for Project 04 - note: may be incomplete
 
 Block Layout:
 - Superblock:
@@ -104,3 +104,55 @@ Block Layout:
                     check if pointer is valid
             
         ```
+
+`read file` given inode number, buffer, offset, length
+1. Load inode and check if valid
+    a. Compute inode block (`iBlock = iNumber / INODES_PER_BLOCK + 1` - add 1 since block 0 is Superblock)
+    b. Compute inode block offset (`iOffset = iNumber % INODES_PER_BLOCK`)
+    c. Check valid bit
+    d. `Block inode_block = {0}` and `disk_read(disk, iBlock) into inode_block.data`
+    e. Copy inode at offset to pointer given to this function: `*inode = inode_block.inodes[iOffset]`
+2. Compute logical data block and offset
+    a. `data_block = offset / BLOCK_SIZE`
+    b. `data_offset = offset % BLOCK_SIZE`
+3. Based on logical block, determine direct or indirect
+4. Read block
+    a. `disk_read(disk, inode.direct[1], block.data)`
+5. Copy from block buffer
+    a. `memcpy(block.data + ?, buffer + ?, ?)`
+6. Repeat until we have read specified length (or reach EOF)
+
+
+## Practice
+
+For a file system with
+- 32-bit block address
+- 4 KB block size
+- 4 direct pointers / inode
+- 1 indirect pointer / inode
+
+```
+How big is the largest disk the FS can use?
+
+# of blocks * block size
+2^32 * 2^12 = 16 TB
+```
+
+```
+How big is the largest file the FS can store?
+
+Direct + Indirect
+2^2 * 2^12 + 1 * (2^12 / 2^2) * 2^12 = ~4 MB (ignore direct blocks, small enough to not matter)
+
+The (2^12 / 2^2) is the number of pointers per block
+```
+
+```
+Assuming a disk of 128 GB, how big is the free block bitmap?
+
+Disk Size / Block Size / (bits per Byte)
+
+2^37 B / 2^12 (B / block) = 2^25 blocks
+
+If each block is a bit: 2^25 bits = 2^22 B = 4 KB
+```
