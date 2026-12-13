@@ -11,7 +11,7 @@ We need to use data structures to organize the data on a disk
 ## Organization
 
 1. (File System Information) __Superblock:__ Holds file system information such as number of blocks
-2. (Allocaiton Structure) __Inode Bitmap:__ Tracks which inodes are in use
+2. (Allocation Structure) __Inode Bitmap:__ Tracks which inodes are in use
 3. (Allocation Structure) __Data Bitmap:__ Track which data blocks are in use
 4. (Metadata) __Inode Table:__ Holds information about individual files and directories
 5. __Data Blocks:__ Hold contents of files and directories
