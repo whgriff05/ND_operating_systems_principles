@@ -1,8 +1,10 @@
 # When are counters updated in Project 03?
 
+Recall `sizeof(Block) = 32 B, aligned to 8 B`
+
 ## `malloc()`
-- `free_list_search()` -> REUSES + 1
-- if block
+- if `free_list_search()` -> REUSES + 1 (if block found)
+- if block 
     - `block_split()` -> SPLITS + 1, BLOCKS + 1
 - else
     - `block_allocate()` -> HEAP_SIZE + allocated, BLOCKS + 1, GROWS + 1
@@ -14,8 +16,8 @@
     - -> BLOCKS - 1, SHRINKS + 1, HEAP_SIZE - allocated
 - else
     - `free_list_insert()`
-        - `block_merge()` -> MERGES + 1, BLOCKS - 1
-        - `block_merge()` -> MERGES + 1, BLOCKS - 1
+        - if `block_merge()` -> MERGES + 1, BLOCKS - 1
+        - if `block_merge()` -> MERGES + 1, BLOCKS - 1
 
 
 ## `calloc()`

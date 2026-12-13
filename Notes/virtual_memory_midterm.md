@@ -55,9 +55,11 @@ When we have non-contiguous free space
 __External:__ 1 - (Largest Free Block / All Free Space)
 - Non-contiguous free space between blocks
 - Ratio gives you an idea of how densely populated the free space is
+- `[ free ][ used ][ free ][ used ] ...`
 
 __Internal:__ All Unused Space / Heap Size
 - Unusable space in over-allocation (usually due to alignment)
+- Lots of blocks are allocated with large alignment additions
 
 Two main ways we mitigate this: __splitting__ and __coalescing__
 
