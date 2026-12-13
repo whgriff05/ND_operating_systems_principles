@@ -108,3 +108,22 @@ Having a tree-based page table helps solve Issue 1 by breaking them down
 Condense every X PTEs into its own page (PDE)
 
 This page table of page tables is called a Page Directory
+
+## Project 03 - Heap Management
+
+`counters.c`
+- `internal_fragmentation()`: `IF = sum(internal_fragments) / heap_size * 100` to get internal fragmentation percentage
+- `external_fragmentation()`: `EF = (1 - (largest_free_block / all_free_memory)) * 100` to get external fragmentation percentage
+
+`block.c`
+- `block_allocate()` uses `sbrk()` to move the program break to add new space for a new block
+- `block_release()` checks if block is at end of program break; if so, uses `sbrk()` to shrink program break, unallocating it
+- `block_merge()` merges `src` to the end of `dst` by adjusting `dst->capacity` to include block header and `src->capacity`, then detaching `src`
+- `block_split()` determines whether current block has enough capacity for split, then creates new pointer for split off block and adjusts metadata accordingly
+
+`freelist.c`
+- `free_list_insert()` inserts block into free list in block address sorted order, then attempts merging with both neighbors
+
+`posix.c`
+- `malloc()` searches for a block on free list, splitting it to requested size or allocating if one is not found
+- `free()` attempts to release block or inserts back into the free list if unable to release
