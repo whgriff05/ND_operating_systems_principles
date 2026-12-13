@@ -184,6 +184,9 @@ Multiple threads are actively attempting to acquire resources, but no progress i
 
 ## Reading 04
 
+- Thread per argument
+- Failures stored in return value of thread
+
 ```C
 void* sha1sum_thread(void* arg) {
     char* path = (char *)arg;
@@ -212,6 +215,10 @@ int main() {
 ```
 
 ## Reading 05
+
+- Thread Pool
+- Push `N` sentinels to stop all `N` threads
+- Sum up individual thread failures
 
 ```C
 void* sha1sum_thread(void* arg) {
@@ -259,6 +266,9 @@ int main() {
 ```
 
 ## Reading 06
+
+- Semaphores and Throttling
+- Global failures count
 
 ```C
 void* sha1sum_thread(void* arg) {
