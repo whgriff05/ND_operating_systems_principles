@@ -297,20 +297,22 @@ int main() {
 }
 ```
 
-## Project 02 Notes
+## Project 02 - Simple Message Queue
 
-### Chat Application
+`request.c`
+- `request_writer()` copies memory from incoming Response to a pointer
+- `request_reader()` copies memory to an outgoing Payload from a pointer
+- `request_perform()` handles libcurl setup and performing of GET, PUT, and DELETE operations while returning HTTP response body
 
-- Main thread: drove the input and the terminal handling
-- SMQ receiver thread: constantly checked the queue for new messages, populating the chat window
+`queue.c` (concurrent queue using Mutex and Condition Variable)
+- `queue_shutdown()` __safely__ sets `queue->running` to false (to avoid using in future SMQ operations)
 
-### SMQ
+`client.c`
+- a SMQ has two internal concurrent queues: `outgoing` and `incoming`; it also has two threads: `smq_pusher` and `smq_pusher`
+- `smq_publish()` and `smq_subscribe()` safely add a PUT request onto `outgoing`
+- `smq_retrieve()` safely pops a response from `incoming`
+- `smq_unsubscribe()` safely add a DELETE request onto `outgoing`
+- `smq_shutdown()` shuts down both internal queues and joins the `smq_pusher` and `smq_puller` threads
+- `smq_pusher` continuously pops `outgoing` requests and performs them, discarding response text
+- `smq_puller` continuously performs GET requests at that queue's named URL and adds responses to `incoming`
 
-- `smq_puller` pulled messages from the server, placing them in the __incoming__ queue
-- `smq_pusher` pushed messages to the server, taking them from the __outgoing__ queue
-
-### Possible to implement w/o threads?
-
-Yes, but it would __not work well__
-
-Use events with `select()/poll()` and have a shorter timeout on requests, size checks on queues
