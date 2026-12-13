@@ -289,3 +289,21 @@ The __checksum__ is the primary method of data integrity
 We use these checksums to detect corruption
 1. every time we read a block
 2. periodically checking each block (__scrubbing__)
+
+## Project 04 - Simple File System
+
+`disk.c`
+- `disk_open()` opens disk file, truncates it to the requested size, and sets Disk metadata
+- `disk_read()` seeks to offset position in disk, then reads `BLOCK_SIZE`
+- `disk_write()` seeks to offset position, then writes `BLOCK_SIZE`
+- `disk_sanity_check()` determines whether Disk object is valid, whether it has a valid fd, whether block requested is valid, and whether data is valid
+
+`fs.c`
+- `fs_debug()` reads superblock, all inodes and their respective direct/indirect blocks
+- `fs_format()` writes a superblock and clears all other blocks in a __not-already-mounted disk__
+- `fs_mount()` reads superblock, checks validity, copies to FS metadata, then calculates free list in a __not-already-mounted disk__
+- `fs_create()` searches for a free inode, clears it, then sets it to valid and writes changes to disk
+- `fs_remove()` checks status of inode, frees all indirect and direct blocks, then clears inode and writes changes to disk
+- `fs_read()` reads bytes from disk in chunks, going through sequentially each direct and indirect block until length is met
+- `fs_write()` writes bytes to disk in chunks, going through sequentially each direct and indirect block until length is met
+
