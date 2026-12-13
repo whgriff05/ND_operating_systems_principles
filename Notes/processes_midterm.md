@@ -34,6 +34,8 @@ To the processor, a system call is just a __number__ that we put in a register a
 
 An __interrupt__, __trap__, or __exception__ is an event that forces the processor to transition from __user mode__ to __kernel mode__ to gain unrestricted hardware access
 
+Note that a system call does not always result in a context switch
+
 ### Processor Events
 - __interrupt__: signal from I/O device
     - asynchronous; always returns to next instruction
@@ -60,6 +62,8 @@ The operating system virtualizes the CPU so that each process gets a certain tim
 1. (Processor): Timer interrupt triggers, processor moves to kernel mode, jumps to the trap handler as defined in trap table
 2. (Kernel): Determines which process to run next, saves current registers, loads next registers
 3. (Processor): Switches processes, moves back to user mode, jumps to program counter of selected process
+
+During a context switch, the execution context is saved/restored, but the address space and kernel state are not.
 
 ### Process Lifespan States
 

@@ -15,6 +15,8 @@ Recall Address Space:
 - Code: Program Instructions
 ```
 
+Also recall that address spaces are for dedicated ownership for each __process__, since threads share address space
+
 ### Address Translation
 
 Each address in our program is actually a __virtual address__ that must be translated to a __physical address__. Allows us to __relocate__ a process to anywhere in memory.
@@ -30,6 +32,10 @@ Phys. Addr. = Base Reg. + Virt. Addr.
 ```
 
 These registers are stored in execution context, therefore, there are Base and Bounds registers for each process
+
+This technique suffers from __both__ internal and external fragmentation
+- Internal: OS must allocate space between stack and heap even if it is not used
+- External: Not enough space between allocations for processes since a process is contiguously allocated
 
 ## Common Memory Errors
 
@@ -89,7 +95,7 @@ Each process has a __page table__ storing this page --> page frame mapping
 
 TLB caches memory accesses to solve Issue 2 of paging
 
-On a context switch, OS either flushes TLB or sets the address space identifier register to the current PID (so MMU knows which entries are valid)
+On a context switch between processes, OS either flushes TLB or sets the address space identifier register to the current PID (so MMU knows which entries are valid)
 
 On misses
 - If handled by hardware, MMU walks page table, finds PTE, and updates TLB itself (x86 and ARM)
