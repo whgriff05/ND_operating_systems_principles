@@ -128,6 +128,8 @@ __Response Time__: time between a job arriving on the schedule queue and the job
 - Overhead due to constant context switching (time consuming)
 - Divides the CPU evenly, making this a __fair__ algorithm
 
+__Scheduling Rule:__ Add a new process first, then rotate the queue
+
 ### MLFQ
 
 - Algorithm:
@@ -140,14 +142,27 @@ __Response Time__: time between a job arriving on the schedule queue and the job
 - Involves some tricks and magic (voodoo) numbers
 - Without a priorty boost to processes, processes can __starve__ at the lowest priority where higher priority processes will always get to run over them
 
-## Additions
+## Project 01 - Process Queue Shell
 
-### `pqsh`
+`process.c`
+- `process_start()` tracks command and arguments, `fork()`s to start process and collects timestamp and PID
+- `process_pause()` sends `SIGSTOP` to process
+- `process_resume()` sends `SIGCONT` to process 
 
-Other notable system calls
-- `setitimer()` - sets an interval timer that sets off `SIGALRM` after time
-- `sigaction()` - to handle signals when they are received
+`scheduler.c`
+- `scheduler_next()` calls specific FIFO/RDRN function to schedule next process
+- `scheduler_wait()` waits for all children, removing them from the queues as they are reaped and putting them in the __finished__ queue
 
-### Round-Robin Scheduling Rule
+`scheduler_fifo.c`
+- `scheduler_fifo()` pops top waiting processes while there are available cores and starts/resumes them
 
-Add a new process first, then rotate the queue
+`scheduler_rdrn.c`
+- `scheduler_rdrn()` pops top waiting processes while there are available cores, then if there are still waiting processes, pauses and pops top running process and appends new waiting process
+
+`pqsh.c`
+- use `sigaction()` to interrupt blocking I/O calls (`fgets()`)
+- `setitimer()` sets an interval timer that sets off `SIGALRM` after time specified
+- upon each command received
+    - check events (`EVENT_CHILD` -> process has finished, `EVENT_TIMER` -> timer has finished)
+    - handle command
+
